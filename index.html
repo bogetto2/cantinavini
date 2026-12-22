@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cantina</title>
+<style>
+:root{--bg:#f7efe6;--card:#fffaf3;--ink:#3a1420;--mute:#7d5a60;--line:#e2cbbd;--acc:#722f37;--on:#fff6ec;--warn:#8a5200;--oro:#a8823c;--vino:#8e1b32;--testa:#4a0f1f;--testaInk:#f7e9d7}
+@media (prefers-color-scheme:dark){:root{--bg:#1c0b11;--card:#2a121a;--ink:#f5e6dc;--mute:#c0a0a4;--line:#4d2530;--acc:#d9707f;--on:#240a11;--warn:#f0b35a;--oro:#d4af6a;--vino:#a8243f;--testa:#3a0c19;--testaInk:#f7e9d7}}
+:root[data-theme="light"]{--bg:#f7efe6;--card:#fffaf3;--ink:#3a1420;--mute:#7d5a60;--line:#e2cbbd;--acc:#722f37;--on:#fff6ec;--warn:#8a5200;--oro:#a8823c;--vino:#8e1b32;--testa:#4a0f1f;--testaInk:#f7e9d7}
+:root[data-theme="dark"]{--bg:#1c0b11;--card:#2a121a;--ink:#f5e6dc;--mute:#c0a0a4;--line:#4d2530;--acc:#d9707f;--on:#240a11;--warn:#f0b35a;--oro:#d4af6a;--vino:#a8243f;--testa:#3a0c19;--testaInk:#f7e9d7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:20px 16px 60px}
+header{display:flex;align-items:center;justify-content:center;gap:16px;background:var(--testa);color:var(--testaInk);border:1px solid var(--oro);border-radius:14px;padding:16px 12px;margin-bottom:8px;text-align:center}
+header svg{flex:none;width:44px;height:64px;fill:none;stroke:var(--oro);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+h1{font:600 clamp(1.4rem,6vw,2rem) Georgia,serif;margin:0;letter-spacing:.02em}
+.mute{color:var(--mute);font-size:.9rem}
+input,select,textarea,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-width:0}
+button{cursor:pointer}
+button.pri{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+a.wa{background:#1f7a46;color:#fff;border-radius:8px;padding:9px 11px;text-decoration:none;font-weight:600}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.bar input{flex:1 1 180px}
+article{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--vino);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+article h2{color:var(--acc);font:600 1.1rem Georgia,serif;margin:0;overflow-wrap:anywhere}
+article p{margin:4px 0;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.qty{font-weight:700;margin-right:auto}
+.warn{color:var(--warn);font-weight:600}
+dialog{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:min(560px,94vw);padding:18px}
+dialog::backdrop{background:#0008}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:flex;flex-direction:column;font-size:.85rem;color:var(--mute);gap:3px}
+label>*{color:var(--ink);font-size:1rem}
+.full{grid-column:1/-1}
+.voce{display:flex;gap:6px;align-items:flex-start}
+.voce>input,.voce>textarea{flex:1;color:var(--ink);font-size:1rem}
+.bar .voce{flex:1 1 220px}
+.mic[aria-pressed="true"]{background:var(--acc);color:var(--on);border-color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <svg viewBox="0 0 44 64" aria-hidden="true">
+      <path d="M13 21c0 9 4 13 9 13s9-4 9-13c-6-2.5-11 2.5-18 0z" style="fill:#a8243f;stroke:none"/>
+      <path d="M13 6h18c2 6 3 11 3 15 0 9-5 15-12 15S10 30 10 21c0-4 1-9 3-15zM22 36v20M12 58c4-3 16-3 20 0z"/>
+    </svg>
+    <h1>La mia cantina</h1>
+    <svg viewBox="0 0 44 64" aria-hidden="true">
+      <rect x="6" y="6" width="32" height="10" rx="5"/>
+      <path d="M22 16v8M18 24h8M22 24c7 2 7 6 0 8s-7 6 0 8 7 6 0 8-6 5-1 10"/>
+    </svg>
+  </header>
+  <div class="mute" id="totali">Caricamento…</div>
+  <div class="bar">
+    <button class="pri" id="nuovo" disabled>+ Aggiungi vino</button>
+    <button id="copia">Copia elenco (Excel)</button>
+    <button id="word" hidden>Scarica Word</button>
+    <button id="excel" hidden>Scarica Excel</button>
+    <a class="wa" id="whatsapp" href="https://wa.me/" target="_blank" rel="noopener">Invia con WhatsApp</a>
+  </div>
+  <div class="bar">
+    <input id="cerca" type="search" placeholder="Cerca nome, produttore, vitigno, posizione…" aria-label="Cerca">
+    <select id="fColore" aria-label="Colore"><option value="">Tutti i colori</option></select>
+    <select id="fTipo" aria-label="Tipologia"><option value="">Tutte le tipologie</option></select>
+    <select id="fAnno" aria-label="Annata"><option value="">Tutte le annate</option></select>
+    <select id="fRegione" aria-label="Regione"><option value="">Tutte le regioni</option></select>
+    <select id="fStato" aria-label="Stato">
+      <option value="disp">In cantina</option><option value="bere">Da bere</option>
+      <option value="fine">Terminati</option><option value="">Tutti</option>
+    </select>
+  </div>
+  <div class="mute" id="msg" role="status"></div>
+  <div class="mute" id="voceCerca" role="status"></div>
+  <div id="lista"></div>
+</main>
+
+<dialog id="dlg">
+  <form id="form">
+    <div class="grid">
+      <label class="full">Nome del vino *<input id="nome" required maxlength="120"></label>
+      <label>Produttore<input id="produttore" maxlength="120"></label>
+      <label>Annata<select id="annata"></select></label>
+      <label>Colore<select id="colore"></select></label>
+      <label>Tipologia<select id="tipo"></select></label>
+      <label>Bottiglie *<select id="quantita" required></select></label>
+      <label>Regione<select id="regione"></select></label>
+      <label>Vitigno<input id="vitigno" maxlength="120"></label>
+      <label>Posizione<input id="posizione" maxlength="60" placeholder="es. scaffale B, fila 3"></label>
+      <label>Prezzo a bottiglia (€)<input id="prezzo" type="number" min="0" step="0.01"></label>
+      <label>Bere entro (anno)<input id="entro" type="number" min="1900" max="2200"></label>
+      <label>Voto (0-100)<input id="voto" type="number" min="0" max="100"></label>
+      <label class="full">Note<textarea id="note" rows="3" maxlength="2000"></textarea></label>
+    </div>
+    <div class="row">
+      <button type="button" id="elimina" style="margin-right:auto">Elimina</button>
+      <button type="button" id="annulla">Annulla</button>
+      <button class="pri" id="salva">Salva</button>
+    </div>
+    <div class="mute" id="voceScheda" role="status"></div>
+    <div class="warn" id="errore" role="alert"></div>
+  </form>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+// Versione autonoma (GitHub Pages): dati salvati in questo browser, dettatura e download del browser
+(function () {
+  if (window.claude) return;
+  const CHIAVE = "cantina-vini";
+  const leggi = () => JSON.parse(localStorage.getItem(CHIAVE) || "{}");
+  const ascolto = new Set();
+  const istantanea = () => ({ docs: Object.entries(leggi()).map(([id, d]) => ({ id, data: () => d })) });
+  const avvisa = () => ascolto.forEach(f => f(istantanea()));
+  const scrivi = modifica => { const t = leggi(); modifica(t); localStorage.setItem(CHIAVE, JSON.stringify(t)); avvisa(); };
+  addEventListener("storage", e => { if (e.key === CHIAVE) avvisa(); });
+  const db = { collection: () => ({
+    doc: id => ({
+      set: async d => scrivi(t => { t[id] = d; }),
+      update: async d => scrivi(t => { t[id] = { ...t[id], ...d }; }),
+      delete: async () => scrivi(t => { delete t[id]; })
+    }),
+    onSnapshot: (ok, errore) => { try { ok(istantanea()); ascolto.add(ok); } catch (e) { errore(e); } }
+  }) };
+
+  function dettatura() {
+    const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!R) return null;
+    let rec = null, fine = null, stato = () => {}, parziale = () => {}, finale = () => {};
+    return {
+      active: () => !!rec,
+      onState: f => { stato = f; }, onPartial: f => { parziale = f; }, onFinal: f => { finale = f; },
+      start: ({ language }) => new Promise((ok, no) => {
+        const r = new R(); rec = r;
+        r.lang = language; r.continuous = true; r.interimResults = true;
+        let chiudi; fine = new Promise(x => { chiudi = x; });
+        r.onstart = () => { stato({ state: "listening" }); ok(); };
+        r.onresult = e => {
+          let provvisorio = "";
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            const t = e.results[i][0].transcript;
+            if (e.results[i].isFinal) finale({ text: " " + t.trim() }); else provvisorio += t;
+          }
+          parziale({ text: provvisorio });
+        };
+        r.onerror = e => no({ code: e.error === "not-allowed" ? "not_granted" : "unavailable" });
+        r.onend = () => { rec = null; stato({ state: "idle" }); chiudi(); no({ code: "stopped" }); };
+        r.start();
+      }),
+      stop: () => { rec?.stop(); return fine || Promise.resolve(); }
+    };
+  }
+
+  const download = { save: async ({ filename, data }) => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([data])); a.download = filename;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  } };
+
+  window.claude = { use: async n => n === "db" ? db : n === "dictation" ? dettatura() : n === "downloads" ? download : null };
+})();
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const COLORI = ["Rosso","Bianco","Rosato","Orange"];
+const TIPI = ["Fermo","Frizzante","Spumante","Dolce / Passito","Liquoroso","Altro"];
+const CAMPI = ["nome","produttore","annata","colore","tipo","quantita","regione","vitigno","posizione","prezzo","entro","voto","note"];
+const NUM = ["annata","quantita","prezzo","entro","voto"];
+let col = null, vini = [], idMod = null, armato = false;
+const busy = new Set();
+
+const REGIONI = ["Abruzzo","Basilicata","Calabria","Campania","Emilia-Romagna","Friuli-Venezia Giulia","Lazio","Liguria",
+  "Lombardia","Marche","Molise","Piemonte","Puglia","Sardegna","Sicilia","Toscana","Trentino-Alto Adige","Umbria","Valle d'Aosta","Veneto","Estero"];
+const ANNI = Array.from({length: new Date().getFullYear() - 1949}, (_, i) => String(new Date().getFullYear() - i));
+
+COLORI.forEach(c => $("fColore").add(new Option(c)));
+TIPI.forEach(t => { $("fTipo").add(new Option(t)); });
+ANNI.forEach(a => $("fAnno").add(new Option(a)));
+REGIONI.forEach(x => $("fRegione").add(new Option(x)));
+
+// I vini salvati quando il colore stava nella tipologia vengono letti già separati
+const separa = v => COLORI.includes(v.tipo) ? { ...v, colore: v.tipo, tipo: "Fermo" } : v;
+
+const BOTTIGLIE = Array.from({length: 6}, (_, i) => String(i));
+
+// Menu della scheda: conserva anche un valore già salvato che non è in elenco
+function riempi(id, voci, vuoto, valore) {
+  const v = String(valore ?? "");
+  $(id).replaceChildren(new Option(vuoto, ""), ...voci.map(x => new Option(x)));
+  if (v && !voci.includes(v)) $(id).add(new Option(v));
+  $(id).value = v;
+}
+
+const daBere = v => v.quantita > 0 && v.entro && v.entro <= new Date().getFullYear();
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+
+function filtrati() {
+  const q = $("cerca").value.trim().toLowerCase(), t = $("fTipo").value, s = $("fStato").value;
+  const an = $("fAnno").value, rg = $("fRegione").value, cl = $("fColore").value;
+  return vini.filter(v =>
+    (!cl || v.colore === cl) && (!t || v.tipo === t) && (!an || String(v.annata) === an) && (!rg || v.regione === rg) &&
+    (s === "" || (s === "disp" && v.quantita > 0) || (s === "bere" && daBere(v)) || (s === "fine" && !v.quantita)) &&
+    (!q || [v.nome,v.produttore,v.regione,v.vitigno,v.posizione,v.annata,v.note].join(" ").toLowerCase().includes(q))
+  ).sort((a,b) => String(a.nome).localeCompare(String(b.nome), "it") || (a.annata||0) - (b.annata||0));
+}
+
+function disegna() {
+  const bott = vini.reduce((n,v) => n + (v.quantita||0), 0);
+  const val = vini.reduce((n,v) => n + (v.quantita||0) * (v.prezzo||0), 0);
+  const nb = vini.filter(daBere).length;
+  const et = vini.filter(v => v.quantita > 0).length;
+  $("totali").textContent = `${bott} ${bott === 1 ? "bottiglia" : "bottiglie"} · ${et} ${et === 1 ? "etichetta" : "etichette"}` +
+    (val ? ` · valore ${val.toLocaleString("it-IT",{style:"currency",currency:"EUR"})}` : "") +
+    (nb ? ` · ${nb} da bere` : "");
+  const lista = filtrati();
+  $("whatsapp").href = "https://wa.me/?text=" + encodeURIComponent(testoWhatsApp(lista));
+  $("lista").replaceChildren(...lista.map(v => {
+    const a = el("article");
+    a.append(el("h2", v.nome + (v.annata ? " " + v.annata : "")));
+    a.append(el("p", [v.produttore, v.colore, v.tipo, v.regione, v.vitigno].filter(Boolean).join(" · "), "mute"));
+    const info = [v.posizione && "Posizione: " + v.posizione, v.prezzo != null && "€ " + v.prezzo,
+      v.voto != null && "Voto " + v.voto].filter(Boolean).join(" · ");
+    if (info) a.append(el("p", info));
+    if (v.entro) a.append(el("p", "Bere entro il " + v.entro, daBere(v) ? "warn" : "mute"));
+    if (v.note) a.append(el("p", v.note, "mute"));
+    const r = el("div", null, "row");
+    r.append(el("span", v.quantita === 1 ? "1 bottiglia" : (v.quantita||0) + " bottiglie", "qty"));
+    const meno = el("button", "Stappa −1"), piu = el("button", "+1"), mod = el("button", "Modifica");
+    meno.disabled = busy.has(v.id) || !v.quantita; piu.disabled = busy.has(v.id);
+    meno.onclick = () => varia(v, -1); piu.onclick = () => varia(v, 1); mod.onclick = () => apri(v);
+    r.append(meno, piu, mod); a.append(r);
+    return a;
+  }));
+  if (!lista.length) $("lista").append(el("p", vini.length ? "Nessun vino con questi filtri." : "La cantina è vuota: aggiungi il primo vino.", "mute"));
+}
+
+async function varia(v, d) {
+  busy.add(v.id); disegna();
+  try { await col.doc(v.id).update({ quantita: Math.max(0, (v.quantita||0) + d) }); $("msg").textContent = ""; }
+  catch { $("msg").textContent = "Modifica non salvata, riprova."; }
+  busy.delete(v.id); disegna();
+}
+
+function apri(v) {
+  idMod = v ? v.id : null; armato = false;
+  $("form").reset(); $("errore").textContent = "";
+  riempi("annata", ANNI, "Senza annata", v?.annata); riempi("regione", REGIONI, "—", v?.regione);
+  riempi("colore", COLORI, "—", v?.colore); riempi("tipo", TIPI, "—", v ? v.tipo : "Fermo");
+  riempi("quantita", BOTTIGLIE, "—", v ? v.quantita : 1);
+  if (v) CAMPI.forEach(c => $(c).value = v[c] ?? "");
+  $("elimina").hidden = !v; $("elimina").textContent = "Elimina";
+  $("dlg").showModal();
+}
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  if (voce?.active()) await voce.stop().catch(() => {});
+  const dati = {};
+  CAMPI.forEach(c => { const x = $(c).value.trim(); dati[c] = NUM.includes(c) ? (x === "" ? null : Number(x)) : x; });
+  if (!dati.nome) { $("errore").textContent = "Scrivi il nome del vino."; return; }
+  $("salva").disabled = true;
+  try {
+    const id = idMod || Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+    idMod = id;
+    await col.doc(id).set(dati);
+    $("dlg").close();
+  } catch { $("errore").textContent = "Salvataggio non riuscito, riprova."; }
+  $("salva").disabled = false;
+};
+
+$("elimina").onclick = async () => {
+  if (!armato) { armato = true; $("elimina").textContent = "Confermi l'eliminazione?"; return; }
+  try { await col.doc(idMod).delete(); $("dlg").close(); }
+  catch { $("errore").textContent = "Eliminazione non riuscita, riprova."; }
+};
+
+const righe = l => l.map(v => ({Nome:v.nome, Produttore:v.produttore, Annata:v.annata ?? "", Colore:v.colore ?? "", Tipologia:v.tipo, Bottiglie:v.quantita,
+  Regione:v.regione, Vitigno:v.vitigno, Posizione:v.posizione, Prezzo:v.prezzo ?? "", "Bere entro":v.entro ?? "", Voto:v.voto ?? "", Note:v.note}));
+$("copia").onclick = async () => {
+  if (!vini.length) { $("msg").textContent = "Non c'è ancora nulla da copiare."; return; }
+  const r = righe(vini);
+  const pulisci = x => String(x ?? "").replace(/[\t\r\n]+/g, " ").replace(/^[=+\-@]/, "'$&");
+  const testo = [Object.keys(r[0]), ...r.map(Object.values)].map(a => a.map(pulisci).join("\t")).join("\n");
+  try { await navigator.clipboard.writeText(testo); $("msg").textContent = "Elenco copiato: incollalo in Excel."; }
+  catch { $("msg").textContent = "Il browser non consente di copiare."; }
+};
+addEventListener("claude:export", e => e.detail.setRows("#lista", righe(vini)));
+
+$("nuovo").onclick = () => apri(null);
+$("annulla").onclick = () => $("dlg").close();
+["cerca","fColore","fTipo","fAnno","fRegione","fStato"].forEach(i => $(i).oninput = disegna);
+
+// Dettatura: un microfono accanto a ogni campo di testo
+let voce = null, campoVoce = null;
+const spia = () => $(campoVoce === "cerca" ? "voceCerca" : "voceScheda");
+function segnaMic(acceso) {
+  document.querySelectorAll(".mic").forEach(b => b.setAttribute("aria-pressed", String(acceso && b.dataset.campo === campoVoce)));
+}
+async function avviaMicrofoni() {
+  const d = await window.claude?.use("dictation");
+  if (!d) return;
+  voce = d;
+  ["cerca","nome","produttore","vitigno","posizione","note"].forEach(id => {
+    const campo = $(id), box = el("div", null, "voce"), b = el("button", "🎤", "mic");
+    b.type = "button"; b.dataset.campo = id;
+    b.setAttribute("aria-label", "Detta: " + id); b.setAttribute("aria-pressed", "false");
+    campo.replaceWith(box); box.append(campo, b);
+    b.onclick = () => {
+      if (d.active()) { d.stop().catch(() => {}); return; }
+      campoVoce = id; spia().textContent = "";
+      d.start({ language: "it-IT" }).catch(e => {
+        if (e.code === "stopped") return;
+        spia().textContent = e.code === "not_granted" ? "Microfono non autorizzato: puoi scrivere a mano." : "Microfono non disponibile in questo momento.";
+      });
+    };
+  });
+  d.onState(({ state }) => { segnaMic(state !== "idle"); if (state === "idle" && campoVoce) spia().textContent = ""; });
+  d.onPartial(({ text }) => { if (campoVoce) spia().textContent = text; });
+  d.onFinal(({ text }) => {
+    if (!campoVoce) return;
+    const c = $(campoVoce);
+    let t = campoVoce === "note" ? text : text.replace(/[.\s]+$/, "");
+    if (!c.value) t = t.trimStart();
+    c.value = (c.value + t).slice(0, c.maxLength > 0 ? c.maxLength : undefined);
+    if (campoVoce === "cerca") disegna();
+  });
+}
+$("dlg").addEventListener("close", () => { if (voce?.active() && campoVoce !== "cerca") { campoVoce = null; voce.stop().catch(() => {}); } });
+avviaMicrofoni();
+
+// WhatsApp: l'elenco mostrato a schermo, accorciato se troppo lungo per un link
+function testoWhatsApp(lista) {
+  let t = "La mia cantina";
+  for (let i = 0; i < lista.length; i++) {
+    const v = lista[i];
+    const riga = "\n• " + [v.nome + (v.annata ? " " + v.annata : ""), v.produttore, v.colore, v.tipo, v.regione].filter(Boolean).join(", ") + " (" + (v.quantita || 0) + " bott.)";
+    if (encodeURIComponent(t + riga).length > 5000) return t + "\n… e altri " + (lista.length - i) + " vini";
+    t += riga;
+  }
+  return t;
+}
+
+// Word ed Excel: contengono i vini mostrati a schermo (ricerca e filtri compresi)
+const xml = x => String(x ?? "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+function creaExcel(lista) {
+  const foglio = XLSX.utils.json_to_sheet(righe(lista));
+  foglio["!cols"] = [30,22,8,10,16,10,18,18,18,8,10,6,40].map(wch => ({ wch }));
+  const libro = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(libro, foglio, "Cantina");
+  return XLSX.write(libro, { bookType: "xlsx", type: "array" });
+}
+
+function creaWord(lista) {
+  const par = (t, grassetto, dim) => `<w:p><w:r><w:rPr>${grassetto ? "<w:b/>" : ""}<w:sz w:val="${dim}"/></w:rPr><w:t xml:space="preserve">${xml(t)}</w:t></w:r></w:p>`;
+  const larghezze = [3600,2600,800,1000,1400,1800,900,2300];
+  const riga = (celle, testa) => `<w:tr>${testa ? "<w:trPr><w:tblHeader/></w:trPr>" : ""}${celle.map((c, i) =>
+    `<w:tc><w:tcPr><w:tcW w:w="${larghezze[i]}" w:type="dxa"/></w:tcPr>${par(c, testa, 18)}</w:tc>`).join("")}</w:tr>`;
+  const bordi = ["top","left","bottom","right","insideH","insideV"].map(l => `<w:${l} w:val="single" w:sz="4" w:color="999999"/>`).join("");
+  const tabella = `<w:tbl><w:tblPr><w:tblW w:w="${larghezze.reduce((a,b) => a+b)}" w:type="dxa"/><w:tblBorders>${bordi}</w:tblBorders></w:tblPr>
+    <w:tblGrid>${larghezze.map(w => `<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>
+    ${riga(["Vino","Produttore","Annata","Colore","Tipologia","Regione","Bott.","Posizione"], true)}
+    ${lista.map(v => riga([v.nome, v.produttore, v.annata ?? "", v.colore, v.tipo, v.regione, v.quantita, v.posizione])).join("")}</w:tbl>`;
+  const bott = lista.reduce((n,v) => n + (v.quantita || 0), 0);
+  const zip = new JSZip();
+  zip.file("[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`);
+  zip.file("_rels/.rels", `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`);
+  zip.file("word/document.xml", `<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>
+    ${par("La mia cantina", true, 36)}${par(`Elenco del ${new Date().toLocaleDateString("it-IT")} · ${bott} bottiglie`, false, 20)}${tabella}<w:p/>
+    <w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="1000" w:right="1000" w:bottom="1000" w:left="1000"/></w:sectPr></w:body></w:document>`);
+  return zip.generateAsync({ type: "blob" });
+}
+
+async function avviaDownload() {
+  const dl = await window.claude?.use("downloads");
+  if (!dl) return;
+  [["word","docx",creaWord,() => window.JSZip], ["excel","xlsx",creaExcel,() => window.XLSX]].forEach(([id, est, crea, pronta]) => {
+    $(id).hidden = !pronta();
+    $(id).onclick = async () => {
+      const lista = filtrati();
+      if (!lista.length) { $("msg").textContent = "Nessun vino da scaricare con questi filtri."; return; }
+      try {
+        await dl.save({ filename: "cantina-" + new Date().toISOString().slice(0,10) + "." + est, data: await crea(lista) });
+        $("msg").textContent = "";
+      } catch (e) { if (e?.code !== "declined") $("msg").textContent = "Download non riuscito, riprova."; }
+    };
+  });
+}
+avviaDownload();
+
+// Ripristina un inserimento a metà se la pagina viene ricaricata da un aggiornamento
+window.claude?.hot?.snapshot(() => $("dlg").open ? { idMod, f: Object.fromEntries(CAMPI.map(c => [c, $(c).value])) } : null);
+function ripristina(s) {
+  if (!s?.f) return;
+  apri(null); idMod = s.idMod; $("elimina").hidden = !idMod;
+  riempi("annata", ANNI, "Senza annata", s.f.annata); riempi("regione", REGIONI, "—", s.f.regione);
+  riempi("colore", COLORI, "—", s.f.colore); riempi("tipo", TIPI, "—", s.f.tipo);
+  riempi("quantita", BOTTIGLIE, "—", s.f.quantita);
+  CAMPI.forEach(c => $(c).value = s.f[c] ?? "");
+}
+
+async function avvia() {
+  const senza = () => { $("totali").textContent = ""; $("msg").textContent = "Archivio non disponibile: questo browser non permette di salvare i dati (navigazione privata?)."; };
+  const db = await window.claude?.use("db");
+  if (!db) return senza();
+  col = db.collection("vini");
+  const timer = setTimeout(() => $("msg").textContent = "Il caricamento sta impiegando più del previsto…", 10000);
+  col.onSnapshot(snap => {
+    clearTimeout(timer); $("msg").textContent = "";
+    vini = snap.docs.map(d => separa({ ...d.data(), id: d.id }));
+    $("nuovo").disabled = false; disegna();
+  }, () => { clearTimeout(timer); senza(); });
+}
+if (window.claude?.hot?.ready) window.claude.hot.ready(ripristina); else ripristina(window.claude?.hot?.data);
+avvia();
+</script>
+</body>
+</html>
